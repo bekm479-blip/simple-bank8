@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Bank</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+    h1 { text-align: center; margin-bottom: 5px; }
+    .balance { font-size: 32px; font-weight: bold; text-align: center; }
+    input, button {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      font-weight: bold;
+    }
+    button.red { background: #f44336; }
+    .history { max-height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💰 Simple Bank</h1>
+    <div class="card">
+      <p>Hisobingiz</p>
+      <div class="balance" id="balance">0 so‘m</div>
+      <p id="deposit-info" style="text-align:center; font-size:14px; margin-top:5px;"></p>
+    </div>
+
+    <div class="card">
+      <h3>Pul qo‘yish</h3>
+      <input type="number" id="depositAmount" placeholder="Misol: 100000" />
+      <button onclick="deposit()">Qo‘yish</button>
+    </div>
+
+    <div class="card">
+      <h3>Pul olish</h3>
+      <input type="number" id="withdrawAmount" placeholder="Misol: 50000" />
+      <button class="red" onclick="withdraw()">Olish</button>
+    </div>
+
+    <div class="card">
+      <h3>Tranzaksiyalar tarixi</h3>
+      <div class="history" id="history"></div>
+    </div>
+  </div>
+
+  <script>
+    let balance = 500000; // Boshlang'ich pul
+    let totalDeposited = 0;
+    let history = [];
+
+    const balanceEl = document.getElementById('balance');
+    const depositInfo = document.getElementById('deposit-info');
+    const historyEl = document.getElementById('history');
+
+    function updateUI() {
+      balanceEl.textContent = balance.toLocaleString('uz-UZ') + " so‘m";
+      
+      if (totalDeposited > 0) {
+        depositInfo.textContent = `Qo‘yilgan: ${totalDeposited.toLocaleString('uz-UZ')} so‘m (foiz hisoblanmoqda)`;
+      }
+    }
+
+    function addToHistory(text, amount, type) {
+      const time = new Date().toLocaleTimeString('uz-UZ', {hour:'2-digit', minute:'2-digit'});
+      history.unshift(`<b>${time}</b> ${text} ${amount.toLocaleString('uz-UZ')} so‘m`);
+      if (history.length > 10) history.pop();
+      historyEl.innerHTML = history.join('<br><hr>');
+    }
+
+    // Har 5 soniyada foiz qo'shish (1%)
+    setInterval(() => {
+      if (totalDeposited > 0) {
+        const interest = Math.floor(totalDeposited * 0.01); // 1% har 5 sekund
+        balance += interest;
+        totalDeposited += interest;
+        updateUI();
+      }
+    }, 5000);
+
+    function deposit() {
+      const amount = parseInt(document.getElementById('depositAmount').value);
+      if (amount > 0) {
+        balance += amount;
+        totalDeposited += amount;
+        addToHistory("✅ Qo‘yildi:", amount, "deposit");
+        updateUI();
+        document.getElementById('depositAmount').value = '';
+      } else {
+        alert("Miqdorni kiriting!");
+      }
+    }
+
+    function withdraw() {
+      const amount = parseInt(document.getElementById('withdrawAmount').value);
+      if (amount > 0 && amount <= balance) {
+        balance -= amount;
+        addToHistory("❌ Olib tashlandi:", amount, "withdraw");
+        updateUI();
+        document.getElementById('withdrawAmount').value = '';
+      } else {
+        alert("Yetarli mablag' yo'q yoki noto'g'ri miqdor!");
+      }
+    }
+
+    // Dastlabki holat
+    updateUI();
+    addToHistory("🏦 Hisob ochildi:", balance, "start");
+  </script>
+</body>
+</html>
